@@ -5,6 +5,8 @@
   "heroIntro": "Graphic designer specializing in branding, logo design, posters, banners, video editing, and social media management.",
   "biography": "I’m a graphic designer with over 5+ years of experience in creating visual content, branding, logo design, posters, banners, and social media materials. My background also includes video editing, photography, videography, and social media management. I enjoy turning ideas into meaningful and engaging visual experiences.",
   "philosophy": "I believe good design is more than just aesthetics. It is about communicating ideas clearly, creating meaningful connections, and delivering visual solutions that are both creative and purposeful.",
+  "portraitImage": "/media/before.jpg",
+  "revealImage": "/media/after.jpg",
   "stats": [
     {
       "label": "Years of experience",
