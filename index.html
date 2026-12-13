@@ -135,7 +135,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;paddin
 <div class="stats" id="stats"></div><div class="tags" id="tags"></div></div>
 </section>
 
-<section id="works"><header><h2 class="big" data-split="">Selected works</h2><p class="mut" style="margin-top:1rem">Scroll sideways. Tap any project to open it.</p></header><div class="track" id="track"></div></section>
+<section id="works"><header><h2 class="big" data-split="">Selected works</h2><p class="mut" style="margin-top:1rem">Selected projects by company. Tap a company to explore the work.</p></header><div class="track" id="track"></div></section>
 
 <section class="wrap" id="cats"><h2 class="big" data-split="">All categories</h2><div class="chips" id="chips" role="group" aria-label="Filter by category"></div><div class="grid" id="grid"></div></section>
 
@@ -179,8 +179,10 @@ const readCMS = async (path, fallback) => {
   try { const r=await fetch(path,{cache:'no-cache'}); if(!r.ok) throw Error('HTTP '+r.status); return await r.json(); }
   catch(e) { console.warn('CMS fallback:',path,e); return fallback; }
 };
-const [cmsProjects,cmsProfile,cmsSkills,cmsExperience,cmsCertificates,cmsContact]=await Promise.all([
+const [cmsProjects,cmsCompanies,cmsCategories,cmsProfile,cmsSkills,cmsExperience,cmsCertificates,cmsContact]=await Promise.all([
   readCMS('./data/projects.json',{projects:null}),
+  readCMS('./data/companies.json',{companies:[]}),
+  readCMS('./data/categories.json',{categories:null}),
   readCMS('./data/profile.json',{}),
   readCMS('./data/skills.json',{}),
   readCMS('./data/experience.json',{items:[]}),
@@ -197,6 +199,8 @@ if(Array.isArray(cmsProjects.projects)) {
   }));
   CATS=[...new Set(P.map(p=>p.cat))];
 }
+let COMPANIES=Array.isArray(cmsCompanies.companies)?cmsCompanies.companies:[];
+if(Array.isArray(cmsCategories.categories)) CATS=cmsCategories.categories;
 if(Array.isArray(cmsProfile.stats)) STATS=cmsProfile.stats.map(s=>[s.label,s.value]);
 if(Array.isArray(cmsProfile.tags)) TAGS=cmsProfile.tags;
 if(Array.isArray(cmsExperience.items)) JOURNEY=cmsExperience.items.map(x=>[x.year,x.title,x.description]);
@@ -235,7 +239,8 @@ const lenis=RM?{stop(){},start(){},scrollTo(t){$(t).scrollIntoView()},on(){}}:ne
 if(!RM){lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
 
 /* render */
-$('#track').innerHTML=P.map(card).join('');
+const companyCard=c=>`<a class="card" href="#c-${c.slug}" data-cur="View"><div class="frame">${c.gallery&&c.gallery[0]?`<img src="${c.gallery[0]}" alt="${c.name}" decoding="async">`:art({n:0,c:PAL[0]})}</div><div class="cap"><b>${c.name}</b><span>${[c.role,c.period].filter(Boolean).join(' · ')||'Selected client work'}</span></div></a>`;
+$('#track').innerHTML=COMPANIES.length?COMPANIES.map(companyCard).join(''):`<p class="mut">Company projects will appear here once added in Pages CMS.</p>`;
 $('#stats').innerHTML=STATS.map(s=>`<div><b data-n="${s[1]}">0</b><span class="mut">${s[0]}</span></div>`).join('');
 $('#tags').innerHTML=TAGS.map(t=>`<span>${t}</span>`).join('');
 $('#jr').innerHTML=JOURNEY.map(j=>`<div><b>${j[0]}</b><b>${j[1]}</b><p class="mut">${j[2]}</p></div>`).join('');
@@ -294,8 +299,10 @@ return`<button class="x" data-close>Close</button><div class="dwrap"><p class="m
 <h3>Creative process</h3><ol class="steps">${p.process.map(s=>`<li>${s}</li>`).join('')}</ol>
 <div class="g2">${[1,2,3,4].map(n=>`<div class="frame">${media(p,n)}</div>`).join('')}</div>
 <a class="next" href="#p-${nx.id}" data-cur="Next">Next project: ${nx.title}</a></div>`}
-function route(){const p=P.find(x=>'p-'+x.id===location.hash.slice(1)),d=$('#detail');
- if(p){const o=lastClick;d.innerHTML=detail(p);d.scrollTop=0;d.hidden=false;if(!cur)lenis.stop();cur=p;d.focus({preventScroll:true});
+function companyDetail(c){return `<button class="x" data-close>Close</button><div class="dwrap"><p class="mut">Selected works · ${c.period||''}</p><h1>${c.name}</h1><p class="mut">${c.role||''}</p><p>${c.description||''}</p><div class="g2">${(c.gallery||[]).map(src=>`<div class="frame"><img src="${src}" alt="${c.name}" loading="lazy"></div>`).join('')}</div></div>`}
+function route(){const p=P.find(x=>'p-'+x.id===location.hash.slice(1)),co=COMPANIES.find(x=>'c-'+x.slug===location.hash.slice(1)),d=$('#detail');
+ if(co){const o=lastClick;d.innerHTML=companyDetail(co);d.scrollTop=0;d.hidden=false;if(!cur)lenis.stop();cur=co;d.focus({preventScroll:true});if(!RM)gsap.fromTo(d,{clipPath:`circle(0px at ${o.x}px ${o.y}px)`},{clipPath:`circle(150vmax at ${o.x}px ${o.y}px)`,duration:1,ease:'power3.inOut'});}
+ else if(p){const o=lastClick;d.innerHTML=detail(p);d.scrollTop=0;d.hidden=false;if(!cur)lenis.stop();cur=p;d.focus({preventScroll:true});
   $$('[data-split]',d).forEach(split);
   if(!RM){gsap.fromTo(d,{clipPath:`circle(0px at ${o.x}px ${o.y}px)`},{clipPath:`circle(150vmax at ${o.x}px ${o.y}px)`,duration:1,ease:'power3.inOut'});
    gsap.fromTo($$('.i',d),{yPercent:112},{yPercent:0,stagger:.07,duration:1,delay:.5,ease:'power4.out'});
