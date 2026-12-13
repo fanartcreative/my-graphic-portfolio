@@ -62,6 +62,61 @@ content:
             list:
               min: 3
               max: 3
+  - name: companies
+    label: Selected Works — Companies
+    type: file
+    path: data/companies.json
+    format: json
+    fields:
+      - name: companies
+        label: Companies / Clients
+        type: object
+        list:
+          min: 0
+          max: 50
+          collapsible: true
+        fields:
+          - name: slug
+            label: Company URL ID
+            type: string
+            required: true
+            pattern: "^[a-z0-9-]+$"
+          - name: name
+            label: Company name
+            type: string
+            required: true
+          - name: role
+            label: Your role
+            type: string
+          - name: period
+            label: Project period
+            type: string
+          - name: description
+            label: Company / project summary
+            type: text
+          - name: gallery
+            label: Work images (cover first)
+            type: image
+            options:
+              multiple:
+                max: 10
+              unique: true
+              extensions: [jpg, jpeg, png, webp]
+              rename: safe
+
+  - name: categories
+    label: All Categories
+    type: file
+    path: data/categories.json
+    format: json
+    fields:
+      - name: categories
+        label: Design categories
+        type: string
+        list:
+          min: 1
+          max: 30
+
   - name: profile
     label: Profile
     type: file
