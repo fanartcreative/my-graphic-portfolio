@@ -1,3 +1,14 @@
 {
-  "companies": []
+  "companies": [
+    {
+      "slug": "asiabestindonesiacom",
+      "name": "PT Asia Best Indonesia ",
+      "role": "Graphic Designer",
+      "period": "2024 - 2025",
+      "description": "Tes tes aja dulu ini",
+      "gallery": [
+        "/media/download-1.jpg"
+      ]
+    }
+  ]
 }
